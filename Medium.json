@@ -2,7 +2,7 @@
 	"id": "Medium",
 	"name": "Medium",
 	"display_name": "Medium",
-	"author": ["Goldenleaf", "[prefix]Autumn"],
+	"author": ["NakuAutumn"],
 	"description": "TBD.",
 	"prefix": "med",
 	"main_file": "main.lua",

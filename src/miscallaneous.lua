@@ -40,7 +40,7 @@ function Game:init_game_object(...)
     ret.jankop = "med_jank"
     ret.injogged_cards = 0
     ret.max_injogged_cards = 0
-    ret.modus = "array"
+    ret.modus = "tree"
     ret.slots = 5
     ret.sajevents = { 'Shop', 'Shop', 'Shop' }
     ret.LAB = {
@@ -897,13 +897,8 @@ SMODS.Sound{
     path = "sfx_injog.ogg",
 }
 local lovepressed = love.mousepressed
-love.mousepressed = function (x, y, button, touch) -- mental reminder: this function isnt supposed to be called in code and you should never type love.mousepressed anywhere brcaise fuck you
+love.mousepressed = function (x, y, button, touch) 
     local ret = lovepressed(x, y, button, touch)
-    -- think of it as a gamemaker event
-    -- print("Button: "..button)
-    if button == 3 then
-        -- print("x: "..x..", y: "..y)
-    end
     local hoveredcard = G.CONTROLLER.hovering.target
     if button == 2 and hoveredcard and hoveredcard.ability and (hoveredcard.ability.set == "Default" or hoveredcard.ability.set == "Enhanced") then
         if not G.CONTROLLER.hovering.target.injoggen then
