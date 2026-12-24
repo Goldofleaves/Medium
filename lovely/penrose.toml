@@ -1,0 +1,30 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 2
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/game_object.lua"]'
+pattern = '''
+                self:modify(mult * (amount - 1))
+'''
+position = "after"
+payload = '''
+                table.insert(Medium.penrose, {type = "m", value = amount})
+'''
+match_indent = false
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/game_object.lua"]'
+pattern = '''
+            if (key == 'mult' or key == 'h_mult' or key == 'mult_mod') and amount then
+                if effect.card and effect.card ~= scored_card then juice_card(effect.card) end
+                self:modify(amount)
+'''
+position = "after"
+payload = '''
+                table.insert(Medium.penrose, {type = "a", value = amount})
+'''
+match_indent = false

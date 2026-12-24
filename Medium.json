@@ -13,5 +13,6 @@
 	"dependencies": [
 		"Steamodded (>=1.0.0~BETA-0711a)"
 	],
-	"allow_redistribution": true
+	"allow_redistribution": true,
+	"icon_path": "modicon.png"
 }

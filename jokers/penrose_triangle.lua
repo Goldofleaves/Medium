@@ -1,32 +1,11 @@
-local ref = SMODS.Scoring_Parameters.mult.modify
-function SMODS.Scoring_Parameters.mult:modify(a, amount, ...)
-    local ret = ref(self, a, amount, ...)
-    local prref = MEDIUM.penrose_triangle_func
-    MEDIUM.penrose_triangle_func = function (a)
-        local reta = prref(a)
-        if amount then
-        reta = reta + amount
-        end
-        return reta
-    end
-    return ret
-end
-local refa = Medium.calculate
-Medium.calculate = function (self, context)
-    if context.before then
-        MEDIUM.penrose_triangle_func = function (a)
-            return a
-        end
-    end
-    return refa(self, context)
-end
+-- checl lovely/penrose.toml for more implementation details
 SMODS.Joker({
 	key = "penrose_triangle",
 	rarity = 3,
 	pos = {x=0,y=4},
 	config = {
 		extra = {
-            multval = 3
+            multval = 4
 		},
 	},
 	loc_vars = function(self, info_queue, card)
@@ -40,7 +19,17 @@ SMODS.Joker({
 	calculate = function(self, card, context)
 		local hpt = card.ability.extra
         if context.joker_main then
-            local chips = MEDIUM.penrose_triangle_func(hand_chips)/hpt.multval
+            local chips = hand_chips
+            for k, v in ipairs(Medium.penrose) do
+                if v.type == "m" then
+                    chips = chips * v.value
+                end
+                if v.type == "a" then
+                    chips = chips + v.value
+                end
+            end
+            MEDIUM.penrose = {}
+            chips = chips/hpt.multval
             local modify = math.ceil(chips - hand_chips)
             return {
                 chips = modify,

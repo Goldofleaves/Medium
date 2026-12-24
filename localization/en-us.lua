@@ -348,9 +348,9 @@ return {
                         "Treat all {C:attention}previous",
                         "{C:mult}mult{} {C:attention}operations",
                         "in {C:attention}scoring hand{}",
-                        "as a {C:attention}additive function{},",
+                        "as a {C:attention}function{},",
                         "then apply it to {C:chips}chips",
-                        "and divide it by {C:dark_edition}#1#"
+                        "and divide by {C:dark_edition}#1#"
                     }
                 },
             j_med_ionization = {
