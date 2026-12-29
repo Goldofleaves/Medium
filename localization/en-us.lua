@@ -339,7 +339,7 @@ return {
                 }
             },
             modus_med_tree = {
-                name = "Stack",
+                name = "Tree",
                 text = {
                     "Start with{C:attention} 7 Joker Slots{},",
                     "jokers are arranged {C:attention}alphabetically{},",
