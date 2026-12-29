@@ -11,7 +11,7 @@ pattern = '''
 '''
 position = "after"
 payload = '''
-                table.insert(Medium.penrose, {type = "m", value = amount})
+                table.insert(G.GAME.penrose, {type = "m", value = amount})
 '''
 match_indent = false
 
@@ -25,6 +25,6 @@ pattern = '''
 '''
 position = "after"
 payload = '''
-                table.insert(Medium.penrose, {type = "a", value = amount})
+                table.insert(G.GAME.penrose, {type = "a", value = amount})
 '''
 match_indent = false

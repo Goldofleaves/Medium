@@ -35,7 +35,7 @@ SMODS.Joker({
         }
     },
 	calculate = function (self, card, context)
-        local pool_of_fusions = {"med_spears"}
+            local pool_of_fusions = { "med_spears", "med_angzarrs" }
         if context.first_hand_drawn then
             local _card = SMODS.create_card { set = "Base", suit = pseudorandom_element(pool_of_fusions, "med_revo_ae"), area = G.discard }
             G.playing_card = (G.playing_card and G.playing_card + 1) or 1

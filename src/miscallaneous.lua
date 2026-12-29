@@ -5,6 +5,18 @@ SMODS.Atlas {
     py = 95
 }
 SMODS.Atlas {
+    key = "medium_fusionsuits_hc",
+    path = "fusionsuits_hc.png",
+    px = 71,
+    py = 95
+}
+SMODS.Atlas {
+    key = "medium_fusionsuitsui_hc",
+    path = "fusionsuitsui_hc.png",
+    px = 18,
+    py = 18
+}
+SMODS.Atlas {
     key = "medium_fusionsuitsui",
     path = "fusionsuitsui.png",
     px = 18,
@@ -14,9 +26,9 @@ SMODS.Suit { -- diamonds + spades
     key = "spears",
     card_key = "SPEARS",
     lc_atlas = "medium_fusionsuits",
-    hc_atlas = "medium_fusionsuits",
+    hc_atlas = "medium_fusionsuits_hc",
     hc_ui_atlas = 'medium_fusionsuitsui',
-    lc_ui_atlas = 'medium_fusionsuitsui',
+    lc_ui_atlas = 'medium_fusionsuitsui_hc',
     lc_colour = HEX("6b4c2d"),
     hc_colour = HEX("6b4c2d"),
     pos = {
@@ -33,6 +45,29 @@ SMODS.Suit { -- diamonds + spades
         return false
     end
 }
+SMODS.Suit { -- diamonds + hearts
+    key = "angzarrs",
+    card_key = "ANGZARRS",
+    lc_atlas = "medium_fusionsuits",
+    hc_atlas = "medium_fusionsuits_hc",
+    hc_ui_atlas = 'medium_fusionsuitsui',
+    lc_ui_atlas = 'medium_fusionsuitsui_hc',
+    lc_colour = HEX("ff3083"),
+    hc_colour = HEX("ff3083"),
+    pos = {
+        y = 1
+    },
+    ui_pos = {
+        x = 1,
+        y = 0
+    },
+    in_pool = function(self, args)
+        if G.GAME.modifiers.fusion_suits_spawn then
+            return true
+        end
+        return false
+    end
+}
 local old = Game.init_game_object
 function Game:init_game_object(...)
     local ret = old(self, ...)
@@ -40,17 +75,16 @@ function Game:init_game_object(...)
     ret.jankop = "med_jank"
     ret.injogged_cards = 0
     ret.max_injogged_cards = 0
-    ret.modus = "tree"
-    ret.slots = 5
     ret.sajevents = { 'Shop', 'Shop', 'Shop' }
+    ret.joker_get_order = 1
     ret.LAB = {
-    merge_cost = 5,
-    merge_cost_increase = 2,
-    merge_cost_reset = 5,
-    in_lab = false,
+        merge_cost = 5,
+        merge_cost_increase = 2,
+        merge_cost_reset = 5,
+        in_lab = false,
 
-    old_pos = {},
-}
+        old_pos = {},
+    }
     return ret
 end
 
@@ -84,6 +118,11 @@ function Card:is_suit(suit, bypass_debuff, flush_calc)
     local ret = card_is_suit_ref(self, suit, bypass_debuff, flush_calc)
     if self.base.suit == "med_spears" and not flush_calc then
         if suit == "Diamonds" or suit == "Spades" then
+            return true
+        end
+    end
+    if self.base.suit == "med_angzarrs" and not flush_calc then
+        if suit == "Diamonds" or suit == "Hearts" then
             return true
         end
     end
@@ -737,6 +776,7 @@ function create_merge_list()
         MEDIUM.lab_create_merge_pattern("j_splash", "j_erosion", "j_med_muddywater")
         MEDIUM.lab_create_playing_card_merge_pattern("m_wild", "m_wild", "m_med_plus_four", "enhancements")
         MEDIUM.lab_create_playing_card_merge_pattern("Diamonds", "Spades", "med_spears", "suits")
+        MEDIUM.lab_create_playing_card_merge_pattern("Diamonds", "Hearts", "med_angzarrs", "suits")
         MEDIUM.lab_create_playing_card_merge_pattern("Purple", "Gold", "med_taupe", "seals")
         MEDIUM.lab_create_playing_card_merge_pattern("Red", "Gold", "med_orange", "seals")
     end
@@ -1003,13 +1043,14 @@ local card_save = Card.save
 function Card:save()
     local st = card_save(self)
     st.injoggen = self.injoggen
+    st.get_order = self.get_order
     return st
 end
 
 local card_load = Card.load
 function Card:load(cardTable, other_card)
     local st = card_load(self, cardTable, other_card)
-    self.injoggen = cardTable.injoggen
+    self.get_order = cardTable.get_order
     return st
 end
 
@@ -1050,12 +1091,140 @@ end
 
 G.MODUSFUNCS = {
     array = function(a, b) return a.T.x + a.T.w / 2 - 100 * ((a.pinned and not a.ignore_pinned) and a.sort_id or 0) <
-        b.T.x + b.T.w / 2 - 100 * ((b.pinned and not b.ignore_pinned) and b.sort_id or 0) end,
+        b.T.x + b.T.w / 2 - 100 * ((b.pinned and not b.ignore_pinned) and b.sort_id or 0)
+    end,
     miracle = function(a, b) return a.T.x + a.T.w / 2 - 100 * ((a.pinned and not a.ignore_pinned) and a.sort_id or 0) <
-        b.T.x + b.T.w / 2 - 100 * ((b.pinned and not b.ignore_pinned) and b.sort_id or 0) end,
+        b.T.x + b.T.w / 2 - 100 * ((b.pinned and not b.ignore_pinned) and b.sort_id or 0)
+    end,
     tree = function(a, b)
         local na, nb = localize { type = 'name_text', set = "Joker", key = a.config.center_key },
             localize { type = 'name_text', set = "Joker", key = b.config.center_key }
+        if na == nb then
+            return (a.get_order or 0) < (b.get_order or 0)
+        end
         return na < nb
     end,
+    stack = function(a, b)
+        return (a.get_order or 0) < (b.get_order or 0)
+    end,
 }
+MEDIUM.Modus = SMODS.Center:extend {
+	unlocked = true,
+	discovered = false,
+	pos = { x = 0, y = 0 },
+	locked_pos = { x = 2, y = 2 },
+	atlas = "med_modus",
+	cost = 8,
+	set = "med_modus",
+	class_prefix = "modus",
+	required_params = {
+		"key",
+	},
+	pre_inject_class = function(self)
+		G.P_CENTER_POOLS[self.set] = {}
+	end,
+	set_card_type_badge = function(self, card, badges)
+        badges[#badges + 1] = create_badge(localize("k_modus"), HEX("b609f1"), G.C.WHITE, 1.2)
+	end,
+	inject = function(self)
+		self.config = self.config or {}
+		SMODS.Center.inject(self)
+	end,
+}
+
+G.C.SET.med_modus = HEX("b609f1")
+G.C.SECONDARY_SET.med_modus = HEX("b609f1")
+local MODUS_APPLY_FUNCS = {
+    modus_med_array = function()
+        G.GAME.modus = "array"
+	end,
+    modus_med_stack = function()
+        G.GAME.modus = "stack"
+        G.GAME.starting_params.joker_slots = G.GAME.starting_params.joker_slots + 2
+        G.jokers.config.card_limit = G.jokers.config.card_limit + 2
+    end,
+    modus_med_tree = function()
+        G.GAME.modus = "tree"
+        G.GAME.starting_params.joker_slots = G.GAME.starting_params.joker_slots + 2
+        G.jokers.config.card_limit = G.jokers.config.card_limit + 2
+    end
+}
+MEDIUM.Modus {
+	key = "array",
+	discovered = true,
+}
+
+MEDIUM.Modus {
+    key = "stack",
+    pos = { x = 1, y = 0 },
+    discovered = true,
+}
+MEDIUM.Modus {
+    key = "tree",
+    pos = { x = 2, y = 0 },
+    discovered = true,
+}
+local old = Card.can_sell_card
+function Card:can_sell_card(...)
+    local r = old(self, ...)
+    if self.config.center.set == "Joker" and G.GAME and G.GAME.modus == "stack" then
+        if G.jokers and G.jokers.cards[#G.jokers.cards] == self then
+            return true
+        else
+            return false
+        end
+    end
+    return r
+end
+SMODS.RunSelectPage({
+    key = 'modus_choice',
+    generate_pool = function() return G.P_CENTER_POOLS.med_modus end,
+    grid_size = { 2, 2 },
+    automatic_preview = true,
+    random_select = true,
+    quick_start_text = function()
+        if not G.PROFILES[G.SETTINGS.profile].last_choices.med_modus_choice then return end
+        local choice = G.PROFILES[G.SETTINGS.profile].last_choices.med_modus_choice
+        G.PROFILES[G.SETTINGS.profile].last_choices.med_modus_choice = choice
+        return localize({
+            type = 'name_text',
+            set = 'med_modus',
+            key = G.PROFILES[G.SETTINGS.profile].last_choices
+                .med_modus_choice
+        })
+    end,
+    selected_text = function(self, selection)
+        if not selection then return end
+        return localize({ set = 'med_modus', key = SMODS.RunSelect.Setup.choices[self.key], type = 'name_text' })
+    end,
+    start_run = function(self, choice)
+        choice = G.P_CENTERS[choice].unlocked and choice or 'modus_med_array'
+        MODUS_APPLY_FUNCS[choice]()
+    end,
+    set_default = function(self, choice)
+        return choice and G.P_CENTERS[choice].unlocked and choice or 'modus_med_array'
+    end,
+})
+local old = Card.add_to_deck
+function Card:add_to_deck(from_debuff)
+    local r = old(self, from_debuff)
+    if self.config.center.set == "Joker" then
+        self.get_order = G.GAME.joker_get_order
+        G.GAME.joker_get_order = G.GAME.joker_get_order + 1
+    end
+    return r
+end
+
+local old = Card.start_dissolve
+function Card:start_dissolve(...)
+    if self.config.center.set == "Joker" and G.GAME and G.GAME.modus == "tree" then
+        if G.jokers and not (G.jokers.cards[#G.jokers.cards] == self) then
+            for i = 1, #G.jokers.cards do
+                if G.jokers.cards[i] == self then
+                    G.jokers.cards[i + 1]:start_dissolve(...)
+                end
+            end
+        end
+    end
+    return old(self, ...)
+end

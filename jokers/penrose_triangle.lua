@@ -28,7 +28,7 @@ SMODS.Joker({
                     chips = chips + v.value
                 end
             end
-            MEDIUM.penrose = {}
+            G.GAME.penrose = {}
             chips = chips/hpt.multval
             local modify = math.ceil(chips - hand_chips)
             return {

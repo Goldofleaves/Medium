@@ -68,7 +68,12 @@ SMODS.Atlas({
     px = 20,
     py = 20,
 })
-
+SMODS.Atlas({
+	key = 'modus', -- internally as med_modus. How unfortunate!
+	path = 'modus.png',
+	px = 71,
+	py = 95,
+})
 Medium.extra_tabs = function ()
 	return {
 		{

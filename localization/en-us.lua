@@ -319,6 +319,35 @@ return {
                 }
             },
         },
+        med_modus = {
+            modus_med_array = {
+                name = "Array",
+                text = {
+                    "Start with {C:attention}5 Joker Slots{},",
+                    "all jokers are {C:attention}rearrangable",
+                    "and {C:attention}sellable{}"
+                }
+            },
+            modus_med_stack = {
+                name = "Stack",
+                text = {
+                    "Start with{C:attention} 7 Joker Slots{},",
+                    "jokers are {C:red}not rearrangable{},",
+                    "{C:attention}newly bought{} jokers appear on",
+                    "the {C:attention}rightmost{} side,",
+                    "only the rightmost joker is {C:attention}sellable{}"
+                }
+            },
+            modus_med_tree = {
+                name = "Stack",
+                text = {
+                    "Start with{C:attention} 7 Joker Slots{},",
+                    "jokers are arranged {C:attention}alphabetically{},",
+                    "destroyed jokers {C:red}destroy{}",
+                    "all jokers to its right"
+                }
+            },
+        },
         Joker = {
             j_med_calling_card_inactive = {
                 name = {"Calling Card", "{s:0.5}Persona 5"},
@@ -577,6 +606,9 @@ return {
             med_reflective = "Reflective",
         },
         dictionary={
+            run_select_med_modus_choice = 'Select Modus',
+            run_select_med_modus_choice_random = 'Random Modus',
+            k_modus = "Modus",
             k_defect_evoked = "Evoked!",
             k_defect_channeled = "Channeled!",
             k_destroyed = "Destroyed!",
@@ -620,10 +652,12 @@ return {
             ui_lab_button_take = "TAKE",
         },
         suits_plural = {
-            med_spears = "Spears"
+            med_spears = "Spears",
+            med_angzarrs = "Angzarrs"
         },
         suits_singular = {
-            med_spears = "Spear"
+            med_spears = "Spear",
+            med_angzarrs = "Angzarr"
         },
     }
 }
