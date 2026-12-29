@@ -85,6 +85,7 @@ function Game:init_game_object(...)
 
         old_pos = {},
     }
+    ret.penrose = {}
     return ret
 end
 

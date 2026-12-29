@@ -9,7 +9,6 @@ Medium = SMODS.current_mod
 Medium.calculate = function (self, context)
 
 end
-Medium.penrose = {}
 --#endregion
 
 -- FILE LOADING

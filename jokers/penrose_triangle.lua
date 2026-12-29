@@ -20,7 +20,7 @@ SMODS.Joker({
 		local hpt = card.ability.extra
         if context.joker_main then
             local chips = hand_chips
-            for k, v in ipairs(Medium.penrose) do
+            for k, v in ipairs(G.GAME.penrose) do
                 if v.type == "m" then
                     chips = chips * v.value
                 end
